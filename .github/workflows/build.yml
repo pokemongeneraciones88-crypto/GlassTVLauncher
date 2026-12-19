@@ -29,7 +29,9 @@ jobs:
           find source -name settings.gradle -print
 
       - name: Preparar Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+with:
+  packages: platform-tools
 
       - name: Compilar APK
         run: |
