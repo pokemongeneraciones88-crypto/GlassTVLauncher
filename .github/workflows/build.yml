@@ -1,0 +1,43 @@
+
+name: Compilar Glass TV APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - principal
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar proyecto
+        uses: actions/checkout@v4
+
+      - name: Preparar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extraer proyecto
+        run: |
+          mkdir source
+          unzip -q GlassTV-Projectivy-Edition-source.zip -d source
+          find source -name settings.gradle -print
+
+      - name: Preparar Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Compilar APK
+        run: |
+          cd "$(dirname "$(find source -name settings.gradle | head -1)")"
+          gradle assembleDebug --no-daemon
+
+      - name: Guardar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: GlassTV-APK
+          path: source/**/build/outputs/apk/debug/*.apk
